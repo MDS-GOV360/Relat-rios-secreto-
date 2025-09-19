@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios — Gavetas (Somente Digital)</title>
+<style>
+  body {
+    margin:0; padding:28px;
+    font-family:"Segoe UI", Arial, sans-serif;
+    background:linear-gradient(180deg,#070707,#0b0b0c);
+    color:#f1f5f8;
+  }
+  h1{text-align:center; margin-bottom:28px;}
+  .gavetas{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; max-width:1100px; margin:auto;}
+  .gaveta{
+    background:linear-gradient(145deg, rgba(255,255,255,0.02), rgba(0,0,0,0.22));
+    border-radius:14px; padding:20px; text-align:center;
+    box-shadow:0 8px 30px rgba(0,0,0,0.7); border:1px solid rgba(255,255,255,0.03);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .gaveta:hover{transform:translateY(-8px); box-shadow:0 18px 40px rgba(0,0,0,0.8);}
+  .folder{
+    width:88px; height:88px; margin:0 auto 14px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#222,#121212); border-radius:14px;
+    cursor:pointer; transition:transform .25s ease;
+  }
+  .folder svg{width:44px; height:44px; fill:#ffb84d; transition:transform .2s ease;}
+  .folder:hover svg{transform:scale(1.12); filter:drop-shadow(0 8px 20px rgba(255,184,77,0.12));}
+  .titulo{font-weight:700; margin-bottom:6px; font-size:1.05rem;}
+  .sub{color:#9fb0bf; margin-bottom:14px; font-size:0.9rem;}
+  .btn-ver{
+    padding:10px 18px; border-radius:12px; border:none; cursor:pointer; font-weight:700;
+    background:linear-gradient(135deg,#0b78a1,#0e9bd6); color:#fff; box-shadow:0 8px 28px rgba(14,155,214,0.12);
+  }
+  .btn-ver:hover{transform:scale(1.04);}
+  /* Modal */
+  .backdrop{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,0.6); z-index:1200; padding:18px;
+    visibility:hidden; opacity:0; transition:opacity .22s ease, visibility .22s;
+  }
+  .backdrop.show{visibility:visible; opacity:1;}
+  .modal{
+    width:100%; max-width:480px; border-radius:12px; padding:22px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.26));
+    border:1px solid rgba(255,255,255,0.03); box-shadow:0 20px 60px rgba(0,0,0,0.8);
+    text-align:center;
+  }
+  .modal h2{margin:0 0 10px;}
+  .status{margin-top:12px; font-size:0.95rem; min-height:22px; color:#9fb0bf;}
+</style>
+</head>
+<body>
+
+<h1>📂 Relatórios Guardados</h1>
+
+<div class="gavetas">
+  <div class="gaveta">
+    <div class="folder" data-link="vocais.html" onclick="openDigital('vocais.html')">
+      <svg viewBox="0 0 24 24"><path d="M10 4H2v16h20V6H12l-2-2z"/></svg>
+    </div>
+    <div class="titulo">Relatório Vocais</div>
+    <div class="sub">Última alteração: 12/09/2025</div>
+    <button class="btn-ver" onclick="openDigital('vocais.html')">Ver Relatório</button>
+  </div>
+  <div class="gaveta">
+    <div class="folder" data-link="financeiro.html" onclick="openDigital('financeiro.html')">
+      <svg viewBox="0 0 24 24"><path d="M10 4H2v16h20V6H12l-2-2z"/></svg>
+    </div>
+    <div class="titulo">Relatório Financeiro</div>
+    <div class="sub">Última alteração: 05/09/2025</div>
+    <button class="btn-ver" onclick="openDigital('financeiro.html')">Ver Relatório</button>
+  </div>
+</div>
+
+<div id="modal" class="backdrop">
+  <div class="modal">
+    <h2>Use sua digital</h2>
+    <p>Autentique com a biometria do dispositivo para abrir o relatório.</p>
+    <button class="btn-ver" onclick="authenticateDigital()">Abrir com Digital</button>
+    <div class="status" id="statusText"></div>
+  </div>
+</div>
+
+<script>
+let targetLink = null;
+const modal = document.getElementById('modal');
+const statusText = document.getElementById('statusText');
+
+function openDigital(link){
+  targetLink = link;
+  statusText.innerText = '';
+  modal.classList.add('show');
+}
+
+// Simples autenticação digital demo
+async function authenticateDigital(){
+  if(!window.PublicKeyCredential){
+    statusText.innerText = 'Biometria não disponível neste navegador.';
+    return;
+  }
+  try{
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const publicKey = {
+      challenge,
+      timeout:60000,
+      userVerification:'preferred',
+      allowCredentials:[]
+    };
+    const assertion = await navigator.credentials.get({ publicKey });
+    if(assertion){
+      statusText.style.color = '#9ff3c9';
+      statusText.innerText = 'Digital reconhecida! Abrindo relatório...';
+      setTimeout(()=> window.location.href = targetLink, 600);
+    }
+  } catch(err){
+    console.error(err);
+    statusText.style.color = '#ffb3b3';
+    statusText.innerText = 'Falha: operação não permitida ou cancelada.';
+  }
+}
+</script>
+
+</body>
+</html>
